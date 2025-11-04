@@ -1,0 +1,86 @@
+-- LocalScript dentro de StarterPlayerScripts
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Criar GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 300)
+frame.Position = UDim2.new(0.5, -110, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Text = "Meu Hub"
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Parent = frame
+
+-- Função para criar botões
+local function criarBotao(texto, yPos, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.8, 0, 0, 30)
+    btn.Position = UDim2.new(0.1, 0, yPos, 0)
+    btn.Text = texto
+    btn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Parent = frame
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Botões de movimento
+criarBotao("Aumentar Velocidade", 0.15, function()
+    local char = player.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.WalkSpeed = 50
+    end
+end)
+
+criarBotao("Aumentar Pulo", 0.3, function()
+    local char = player.Character
+    if char and char:FindFirstChild("Humanoid") then
+        char.Humanoid.JumpPower = 100
+    end
+end)
+
+-- Função spawn de veículos
+local function spawnVehicle(nomeModelo)
+    local char = player.Character
+    local vehicleTemplate = ReplicatedStorage:FindFirstChild(nomeModelo)
+    if char and vehicleTemplate then
+        local vehicle = vehicleTemplate:Clone()
+        vehicle.Parent = workspace
+        vehicle:SetPrimaryPartCFrame(char.PrimaryPart.CFrame + Vector3.new(0,0,10))
+    end
+end
+
+-- Botões de veículos
+criarBotao("Spawn Carro", 0.45, function() spawnVehicle("Carro") end)
+criarBotao("Spawn Moto", 0.6, function() spawnVehicle("Moto") end)
+criarBotao("Spawn Bike", 0.75, function() spawnVehicle("Bike") end)
+
+-- Botão Fly seguro
+criarBotao("Fly", 0.9, function()
+    local char = player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        local hrp = char.HumanoidRootPart
+        -- Remove fly se já existir
+        if hrp:FindFirstChild("FlyVelocity") then
+            hrp.FlyVelocity:Destroy()
+            return
+        end
+        local bv = Instance.new("BodyVelocity")
+        bv.Name = "FlyVelocity"
+        bv.MaxForce = Vector3.new(0, 4000, 0) -- força vertical
+        bv.Velocity = Vector3.new(0, 50, 0)
+        bv.Parent = hrp
+        -- Para desativar, clique novamente
+    end
+end)
